@@ -88,8 +88,9 @@ void Controller::operator()(Trace<fix::client::Manager::Connected> const &) {
 void Controller::operator()(Trace<fix::client::Manager::Disconnected> const &) {
 }
 
-void Controller::operator()(Trace<fix::client::Manager::Ready> const &) {
-  request_time_ = clock::get_system();  // note! *before* encoding and sending the request
+void Controller::operator()(Trace<fix::client::Manager::Ready> const &event) {
+  auto &[trace_info, ready] = event;
+  request_time_ = trace_info.origin_create_time;
   auto security_definition_request = fix::codec::SecurityDefinitionRequest{
       .security_req_id = "test"sv,
       .security_request_type = roq::fix::SecurityRequestType::REQUEST_LIST_SECURITIES,
@@ -116,9 +117,9 @@ void Controller::operator()(Trace<fix::codec::UserResponse> const &) {
 void Controller::operator()(Trace<fix::codec::SecurityList> const &) {
 }
 
-void Controller::operator()(Trace<fix::codec::SecurityDefinition> const &) {
-  auto now = clock::get_system();  // note! *after* receiving and decoding the response
-  auto latency = now - request_time_;
+void Controller::operator()(Trace<fix::codec::SecurityDefinition> const &event) {
+  auto &[trace_info, security_definition] = event;
+  auto latency = trace_info.origin_create_time - request_time_;
   assert(latency.count() >= 0);
   shared_.request_latency.internal.update(latency.count());  // note! only supporting uint64_t
 }
