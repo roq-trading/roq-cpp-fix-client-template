@@ -34,6 +34,7 @@ struct Session final : public web::rest::Server::Handler {
   void close();
 
   // web::rest::Server::Handler
+
   void operator()(Trace<web::rest::Server::Disconnected> const &) override;
   void operator()(Trace<web::rest::Server::Request> const &) override;
   void operator()(Trace<web::rest::Server::Text> const &) override;

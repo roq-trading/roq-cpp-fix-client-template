@@ -60,14 +60,14 @@ void Manager::operator()(Event<Timer> const &event) {
 
 // io::net::tcp::Listener::Handler
 
-void Manager::operator()(io::net::tcp::Connection::Factory &factory) {
+void Manager::operator()(TraceInfo const &, io::net::tcp::Connection::Factory &factory) {
   auto session_id = ++next_session_id_;
   auto session = std::make_unique<Session>(*this, session_id, factory, shared_);
   sessions_.emplace(session_id, std::move(session));
 }
 
-void Manager::operator()(io::net::tcp::Connection::Factory &factory, io::NetworkAddress const &) {
-  (*this)(factory);
+void Manager::operator()(TraceInfo const &trace_info, io::net::tcp::Connection::Factory &factory, io::NetworkAddress const &) {
+  (*this)(trace_info, factory);
 }
 
 // Session::Handler
